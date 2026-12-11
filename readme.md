@@ -59,27 +59,40 @@ val result = engine.evaluate(requestContext, phases = List(1, 2))
 ### Java
 
 ```java
-import com.cloud.apim.seclang.javadsl.JSecLang;
-import com.cloud.apim.seclang.javadsl.JSecLangPreset;
+package org.example;
+
+import com.cloud.apim.seclang.javadsl.*;
 import com.cloud.apim.seclang.javadsl.coreruleset.EmbeddedCRSPreset;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-// Create a factory with the embedded CRS preset
-Map<String, JSecLangPreset> presets = new HashMap<>();
-presets.put("crs", EmbeddedCRSPreset.embedded);
+public class Main {
+    public static void main(String[] args) {
 
-JSecLang.Factory factory = JSecLang.factory(presets);
+        Map<String, JSecLangPreset> presets = new HashMap<>();
+        presets.put("crs", EmbeddedCRSPreset.embedded);
 
-// Define your rules configuration using the preset
-List<String> rulesConfig = Arrays.asList(
-    "@import_preset crs",
-    "SecRuleEngine On"
-);
-// create an engine to analyse a request/response
-JSecLangEngine engine = factory.engine(rulesConfig);
-// Evaluate a request
-JSecLang.Result result = engine.evaluate(requestContext, Arrays.asList(1, 2));
+        JSecLangEngineFactory factory = SecLang.factory(presets);
+
+        // Define your rules configuration using the preset
+        List<String> rulesConfig = Arrays.asList(
+                "@import_preset crs",
+                "SecRuleEngine On"
+        );
+        JRequestContext failingCtx = JRequestContext.builder()
+                .method("GET")
+                .header("host","localhost")
+                .queryParam("q", "1 and 1=1")
+                .build();
+
+        // create an engine to analyse a request/response
+        JSecLangEngine engine = factory.engine(rulesConfig);
+        // Evaluate a request
+        JEngineResult result = engine.evaluate(failingCtx, Arrays.asList(1, 2));
+        System.out.println(result);
+    }
+}
 ```
