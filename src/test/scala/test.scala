@@ -80,20 +80,20 @@ class CRSTest extends FunSuite {
     import com.cloud.apim.seclang.scaladsl._
     import com.cloud.apim.seclang.scaladsl.coreruleset.EmbeddedCRSPreset
 
-    // the preset keys its data files by their path in the jar (/rules/scanners-user-agents.data), the
+    // the preset keys its data files by their path in the jar (/rules/restricted-files.data), the
     // rules name them bare: before seclang-engine 2.5.1 none of these rules could ever match
     val engine = SecLang.factory(Map("crs" -> EmbeddedCRSPreset.embedded)).engine(List("@import_preset crs", "SecRuleEngine DetectionOnly"))
     val ctx    = RequestContext(
       method = "GET",
-      uri = "/",
+      uri = "/.git/config",
       headers = Headers(Map(
         "Host" -> List("www.foo.bar"),
         "Accept" -> List("*/*"),
-        "User-Agent" -> List("sqlmap/1.7.2#stable (https://sqlmap.org)"),
+        "User-Agent" -> List("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"),
       ))
     )
     val res = engine.evaluate(ctx, phases = List(1, 2))
-    assert(res.events.flatMap(_.ruleId).contains(913100), s"913100 did not fire: ${res.events.flatMap(_.ruleId)}")
+    assert(res.events.flatMap(_.ruleId).contains(930130), s"930130 did not fire: ${res.events.flatMap(_.ruleId)}")
   }
 
   test("crs loads exactly one setup file") {
